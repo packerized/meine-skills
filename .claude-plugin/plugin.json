@@ -1,4 +1,6 @@
 {
   "name": "grill-with-docs",
-  "description": "grill-with-docs von Matt Pocock, samt grilling und domain-modeling"
+  "version": "1.0.2",
+  "description": "grill-with-docs von Matt Pocock, samt grilling und domain-modeling",
+  "author": { "name": "Matt Pocock", "url": "https://github.com/mattpocock/skills" }
 }

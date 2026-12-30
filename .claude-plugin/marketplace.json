@@ -1,5 +1,6 @@
 {
   "name": "meine-skills",
+  "description": "Einzelne Skills, automatisch aktuell gehalten",
   "owner": { "name": "Meine Skills" },
   "plugins": [
     {
