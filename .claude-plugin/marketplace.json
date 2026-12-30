@@ -1,0 +1,11 @@
+{
+  "name": "meine-skills",
+  "owner": { "name": "Meine Skills" },
+  "plugins": [
+    {
+      "name": "grill-with-docs",
+      "source": "./",
+      "description": "grill-with-docs von Matt Pocock, samt grilling und domain-modeling"
+    }
+  ]
+}
