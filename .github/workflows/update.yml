@@ -1,0 +1,51 @@
+name: Skills aktualisieren
+
+on:
+  schedule:
+    - cron: "17 4 * * *" # täglich, 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skills aus mattpocock/skills holen
+        run: |
+          git clone -q --depth 1 https://github.com/mattpocock/skills "$RUNNER_TEMP/src"
+          rm -rf skills
+          mkdir -p skills .claude-plugin
+          # grill-with-docs ruft grilling und domain-modeling auf
+          cp -r "$RUNNER_TEMP"/src/skills/engineering/{grill-with-docs,domain-modeling} skills/
+          cp -r "$RUNNER_TEMP/src/skills/productivity/grilling" skills/
+          cp "$RUNNER_TEMP/src/LICENSE" LICENSE
+          cat > .claude-plugin/plugin.json <<'JSON'
+          {
+            "name": "grill-with-docs",
+            "description": "grill-with-docs von Matt Pocock, samt grilling und domain-modeling"
+          }
+          JSON
+          cat > .claude-plugin/marketplace.json <<'JSON'
+          {
+            "name": "meine-skills",
+            "owner": { "name": "Meine Skills" },
+            "plugins": [
+              {
+                "name": "grill-with-docs",
+                "source": "./",
+                "description": "grill-with-docs von Matt Pocock, samt grilling und domain-modeling"
+              }
+            ]
+          }
+          JSON
+      - name: Änderungen speichern
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Skills aktualisiert"
+          git push
