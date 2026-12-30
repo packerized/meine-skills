@@ -12,7 +12,7 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Skills aus mattpocock/skills holen
         run: |
           git clone -q --depth 1 https://github.com/mattpocock/skills "$RUNNER_TEMP/src"
@@ -22,15 +22,20 @@ jobs:
           cp -r "$RUNNER_TEMP"/src/skills/engineering/{grill-with-docs,domain-modeling} skills/
           cp -r "$RUNNER_TEMP/src/skills/productivity/grilling" skills/
           cp "$RUNNER_TEMP/src/LICENSE" LICENSE
-          cat > .claude-plugin/plugin.json <<'JSON'
+          # neue Version nur, wenn sich an den Skills etwas geändert hat
+          if [ -z "$(git status --porcelain skills)" ] && grep -q '"version"' .claude-plugin/plugin.json; then exit 0; fi
+          cat > .claude-plugin/plugin.json <<JSON
           {
             "name": "grill-with-docs",
-            "description": "grill-with-docs von Matt Pocock, samt grilling und domain-modeling"
+            "version": "1.0.$GITHUB_RUN_NUMBER",
+            "description": "grill-with-docs von Matt Pocock, samt grilling und domain-modeling",
+            "author": { "name": "Matt Pocock", "url": "https://github.com/mattpocock/skills" }
           }
           JSON
           cat > .claude-plugin/marketplace.json <<'JSON'
           {
             "name": "meine-skills",
+            "description": "Einzelne Skills, automatisch aktuell gehalten",
             "owner": { "name": "Meine Skills" },
             "plugins": [
               {
